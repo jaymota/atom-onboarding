@@ -345,6 +345,7 @@ export function buildQuoteDoc(rawInput: QuoteInput, settings: Settings): QuoteDo
       for (const def of SCOPE_ITEMS) {
         if (def.module !== group) continue
         if (def.unless && input.modules[def.unless]) continue
+        if (def.optional) defaultHidden.add(def.id)
         const wording = def.alt && input.modules[def.alt.ifOn] ? def.alt.text : def.text
         items.push({ id: def.id, key: `item:${def.id}`, n: 0, text: t(`item:${def.id}`, wording) })
       }
@@ -372,6 +373,7 @@ export function buildQuoteDoc(rawInput: QuoteInput, settings: Settings): QuoteDo
     if (!input.modules[def.module]) continue
     const a = auto.find((x) => x.id === def.id)
     const ov = input.timeline[def.id] ?? {}
+    if (def.optional) defaultHidden.add(def.id)
     rows.push(row(def.id, input.texts[`tl:${def.id}`] ?? baseText(settings, `tl:${def.id}`, def.label), ov.start ?? a?.start ?? 0, ov.end ?? a?.end ?? 0, !!def.openEnded))
   }
   // Rows Jay added go before the open-ended "Commercial Run Support" row; standalone services after it.
@@ -477,7 +479,10 @@ export function buildQuoteDoc(rawInput: QuoteInput, settings: Settings): QuoteDo
   }
   clauses = arrange('terms', clauses, 'Term', (x) => plain(x.text))
   const other = input.model === 'milestone' ? 'retainer' : 'milestone'
-  for (const r of removed) if (defaultHidden.has(r.key) && !hiddenSet.has(r.key)) r.kind = `Optional (${other} term)`
+  for (const r of removed) {
+    if (!defaultHidden.has(r.key) || hiddenSet.has(r.key)) continue
+    r.kind = r.kind === 'Term' ? `Optional (${other} term)` : `Optional ${r.kind.toLowerCase()}`
+  }
   clauses.forEach((c, i) => (c.roman = toRoman(i + 1)))
 
   // ---- Sections (can be moved and removed like everything else)

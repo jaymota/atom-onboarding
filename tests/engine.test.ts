@@ -52,7 +52,7 @@ describe('Test case 1: El Chico (milestone, no ideation, 3 variants, ₹9,00,000
       'Feasibility Study', 'Recipe Development & Standardisation', 'Contract Manufacturing & Scale-up',
       'Compliance & Licensing', 'Commercial Alignment',
     ])
-    expect(items(doc).length).toBe(20)
+    expect(items(doc).length).toBe(18)
     expect(doc.phases[1].items[0].n).toBe(6)
   })
   it('does not repeat benchmark research, and re-engages feasibility manufacturers', () => {
@@ -132,10 +132,11 @@ describe('Test case 3: Wafer snacks (retainer ₹1,50,000/month, all services)',
     expect(doc.tranches).toBeUndefined()
     expect(doc.feeLines.map((l) => l.text)).toEqual(['**The fee is payable at the start of every month.**', 'Estimated total fees: INR 13,50,000 + GST (9 months × INR 1,50,000).'])
   })
-  it('ends with the open-ended commercial run row', () => {
+  it('ends with Technology Transfer; the commercial run row is optional', () => {
     const last = doc.timeline.rows.at(-1)!
-    expect(last.period).toBe('Week 39 +')
-    expect(last.label).toBe('Commercial Run Support')
+    expect(last.label).toBe('Technology Transfer')
+    expect(last.period).toBe('Week 35 - Week 39')
+    expect(doc.removed.find((r) => r.key === 't-commercial')?.kind).toBe('Optional timeline row')
   })
   it('uses retainer payment and termination terms', () => {
     const ids = doc.assumptions.map((a) => a.id)
@@ -197,7 +198,7 @@ describe('Custom timeline rows', () => {
     }
     const doc = buildQuoteDoc(input, settings)
     const labels = doc.timeline.rows.map((r) => r.label)
-    expect(labels.slice(-3)).toEqual(['Consumer testing', 'Launch support', 'Commercial Run Support'])
+    expect(labels.slice(-3)).toEqual(['Technology Transfer', 'Consumer testing', 'Launch support'])
     expect(doc.timeline.rows.find((r) => r.id === 'ct-2')!.period).toBe('As agreed')
     expect(doc.timeline.totalWeeks).toBe(44)
   })
@@ -214,7 +215,7 @@ describe('One editing system', () => {
     expect(doc.validity).toBe('')
     expect(doc.gstSummary).toBeUndefined()
     expect(doc.sections).not.toContain('costs')
-    expect(doc.removed.map((r) => r.key).sort()).toEqual(['a-pay-retainer', 'a-termination-r', 'a-outcomes', 'c-flavour', 'gstSummary', 'm1-2', 'sec:costs', 't-feasibility', 'validity'].sort())
+    expect(doc.removed.map((r) => r.key).sort()).toEqual(['a-pay-retainer', 'a-termination-r', 'a-outcomes', 'c-flavour', 'gstSummary', 'm1-2', 'm6-2', 'm6-3', 'sec:costs', 't-commercial', 't-feasibility', 'validity'].sort())
   })
   it('lets Jay switch on a term meant for the other model', () => {
     const doc = buildQuoteDoc({ ...base, shown: ['a-pay-retainer'] }, settings)
@@ -244,5 +245,21 @@ describe('One editing system', () => {
     expect(doc.assumptions.some((a) => a.id === 'a-outcomes')).toBe(false)
     expect(doc.gstSummary).toBeUndefined()
     expect(doc.mouNote).toBe('')
+  })
+})
+
+
+describe('Standard document (based on Jay’s edits)', () => {
+  const base = newQuoteInput(settings, { productDescription: 'chips', variants: 1, fee: 1, feeConfirmed: true })
+  it('Commercial Alignment lists only the technology transfer by default', () => {
+    const doc = buildQuoteDoc(base, settings)
+    expect(doc.phases.at(-1)!.items.map((i) => i.id)).toEqual(['m6-1'])
+    expect(doc.timeline.rows.map((r) => r.label)).not.toContain('Commercial Run Support')
+    expect(doc.removed.filter((r) => r.kind.startsWith('Optional')).map((r) => r.key)).toEqual(expect.arrayContaining(['m6-2', 'm6-3', 't-commercial']))
+  })
+  it('optional lines come back with one “add back” (shown)', () => {
+    const doc = buildQuoteDoc({ ...base, shown: ['m6-3', 't-commercial'] }, settings)
+    expect(doc.phases.at(-1)!.items.map((i) => i.id)).toEqual(['m6-1', 'm6-3'])
+    expect(doc.timeline.rows.at(-1)!.label).toBe('Commercial Run Support')
   })
 })

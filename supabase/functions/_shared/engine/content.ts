@@ -69,6 +69,8 @@ export interface ScopeItemDef {
   text: string
   /** Hide this item when another service is on (avoids saying the same thing twice). */
   unless?: ModuleId
+  /** Left out by default; listed under “optional” so it can be added back in one click. */
+  optional?: boolean
   /** Use different wording when another service is on. */
   alt?: { ifOn: ModuleId; text: string }
 }
@@ -107,8 +109,8 @@ export const SCOPE_ITEMS: ScopeItemDef[] = [
   { id: 'm5-3', module: 'M5', text: 'Recommend compliant packaging formats and materials, and identify packaging vendors.' },
 
   { id: 'm6-1', module: 'M6', text: 'Hand over a Technology Transfer Document: final recipe, process SOPs, quality checks (including CCPs) and vendor list.' },
-  { id: 'm6-2', module: 'M6', text: 'Prepare product costing to support MRP setting.' },
-  { id: 'm6-3', module: 'M6', text: 'Support the first commercial production run.' },
+  { id: 'm6-2', module: 'M6', optional: true, text: 'Prepare product costing to support MRP setting.' },
+  { id: 'm6-3', module: 'M6', optional: true, text: 'Support the first commercial production run.' },
 ]
 
 /** Detailed tasks from the Atom Project Checklist — shown to Jay only, as a hint. */
@@ -154,6 +156,8 @@ export interface TimelineRowDef {
   module: ModuleId
   label: string
   openEnded?: boolean
+  /** Left out by default; can be added back in one click. */
+  optional?: boolean
 }
 
 export const TIMELINE_ROWS: TimelineRowDef[] = [
@@ -165,8 +169,8 @@ export const TIMELINE_ROWS: TimelineRowDef[] = [
   { id: 't-cm', module: 'M4', label: 'Contract Manufacturer Selection & Pilot Trials' },
   { id: 't-scale', module: 'M4', label: 'Scale-up Standardisation, SOPs & Shelf-life Testing' },
   { id: 't-compliance', module: 'M5', label: 'FSSAI Licensing, Label & Packaging Compliance' },
-  { id: 't-transfer', module: 'M6', label: 'Technology Transfer & MRP Costing' },
-  { id: 't-commercial', module: 'M6', label: 'Commercial Run Support', openEnded: true },
+  { id: 't-transfer', module: 'M6', label: 'Technology Transfer' },
+  { id: 't-commercial', module: 'M6', label: 'Commercial Run Support', openEnded: true, optional: true },
 ]
 
 export type WeekRange = [number, number]
